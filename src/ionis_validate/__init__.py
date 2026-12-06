@@ -1,5 +1,5 @@
 """IONIS V22-gamma + PhysicsOverrideLayer — HF Propagation Model Validation Suite"""
-__version__ = "4.0.0"
+__version__ = "4.0.4"
 
 import os as _os
 
