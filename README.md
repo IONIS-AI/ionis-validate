@@ -1,8 +1,8 @@
 # ionis-validate
 
 Validation suite for the IONIS V22-gamma + PhysicsOverrideLayer HF propagation
-model. Run 29 physics tests (18 KI7MT operator-grounded + 11 band x time
-discrimination), predict SNR for any HF path, or batch-test your own paths —
+model. Run 29 physics tests (18 KI7MT operator-grounded paths, 17 of them
+pass/fail gates, + 11 band x time discrimination), predict SNR for any HF path, or batch-test your own paths —
 all from the command line or a browser UI, on any platform.
 
 IONIS (Ionospheric Neural Inference System) predicts HF radio signal

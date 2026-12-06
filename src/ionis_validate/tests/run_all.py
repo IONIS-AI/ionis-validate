@@ -18,13 +18,14 @@ Usage:
 import subprocess
 import sys
 import os
+import re
 from datetime import datetime
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Test modules in execution order
 TEST_MODULES = [
-    ("KI7MT", "Override Validation", "test_ki7mt_override.py", 18),
+    ("KI7MT", "Override Validation", "test_ki7mt_override.py", 17),
     ("TST-900", "Band x Time Discrimination", "test_tst900_band_time.py", 11),
 ]
 
@@ -49,6 +50,18 @@ def run_test_module(script_name: str) -> tuple[bool, str]:
         return False, f"ERROR: {e}"
 
 
+def group_tally(output: str, test_count: int, passed: bool) -> tuple[int, int]:
+    """Tests passed and run in one group, from the TALLY line it prints.
+
+    Counted per test, not per group: a group with one failure still passed
+    the rest. Without a TALLY line (the module crashed), nothing counts.
+    """
+    match = re.search(r"^TALLY (\d+)/(\d+)$", output, re.MULTILINE)
+    if match:
+        return int(match.group(1)), int(match.group(2))
+    return 0, test_count
+
+
 def main():
     print("=" * 70)
     print("  IONIS V22-gamma + PhysicsOverrideLayer — Complete Test Suite")
@@ -69,7 +82,8 @@ def main():
         print(f"  [{group_id}] {group_name} ({test_count} tests)...", end=" ", flush=True)
 
         passed, output = run_test_module(script)
-        results.append((group_id, group_name, test_count, passed))
+        group_passed, group_total = group_tally(output, test_count, passed)
+        results.append((group_id, group_name, group_total, passed, group_passed))
         all_outputs.append((group_id, output))
 
         status = "PASS" if passed else "FAIL"
@@ -82,18 +96,19 @@ def main():
     print("=" * 70)
     print()
 
-    passed_groups = sum(1 for _, _, _, p in results if p)
-    passed_tests = sum(count for _, _, count, p in results if p)
+    passed_groups = sum(1 for _, _, _, p, _ in results if p)
+    passed_tests = sum(n for _, _, _, _, n in results)
+    total_tests = sum(count for _, _, count, _, _ in results)
 
-    print(f"  {'Group':<10s}  {'Description':<30s}  {'Tests':>6s}  {'Status':>8s}")
+    print(f"  {'Group':<10s}  {'Description':<30s}  {'Passed':>8s}  {'Status':>8s}")
     print(f"  {'-'*60}")
 
-    for group_id, group_name, test_count, passed in results:
+    for group_id, group_name, test_count, passed, group_passed in results:
         status = "PASS" if passed else "FAIL"
-        print(f"  {group_id:<10s}  {group_name:<30s}  {test_count:>6d}  {status:>8s}")
+        print(f"  {group_id:<10s}  {group_name:<30s}  {f'{group_passed}/{test_count}':>8s}  {status:>8s}")
 
     print(f"  {'-'*60}")
-    print(f"  {'TOTAL':<10s}  {'':<30s}  {total_tests:>6d}  {passed_tests}/{total_tests}")
+    print(f"  {'TOTAL':<10s}  {'':<30s}  {f'{passed_tests}/{total_tests}':>8s}")
     print()
 
     if passed_groups == len(TEST_MODULES):
@@ -106,7 +121,7 @@ def main():
         print()
         return 0
     else:
-        failed_groups = [g for g, _, _, p in results if not p]
+        failed_groups = [g for g, _, _, p, _ in results if not p]
         print("  " + "=" * 50)
         print(f"  {len(failed_groups)} TEST GROUP(S) FAILED: {', '.join(failed_groups)}")
         print("  " + "=" * 50)
@@ -116,7 +131,7 @@ def main():
 
         # Show failed group outputs
         for group_id, output in all_outputs:
-            if any(g == group_id and not p for g, _, _, p in results):
+            if any(g == group_id and not p for g, _, _, p, _ in results):
                 print(f"\n  --- {group_id} Output ---")
                 print(output)
 

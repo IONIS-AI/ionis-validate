@@ -534,6 +534,8 @@ def main():
 
     print()
     print(f"  Results: {passed}/{total} passed")
+    # Read by run_all.py: what this group passed, counted per test.
+    print(f"TALLY {passed}/{total}")
 
     if passed == total:
         print("\n  ALL TST-900 TESTS PASSED")

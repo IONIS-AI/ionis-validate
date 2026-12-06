@@ -299,6 +299,8 @@ def run_validation(verbose=True):
         print("=" * 72)
         print(f"  Raw baseline:      {raw_hard_pass}/{raw_hard_total} hard pass")
         print(f"  With override:     {ovr_hard_pass}/{ovr_hard_total} hard pass")
+        # Read by run_all.py: what this group passed, counted per test.
+        print(f"TALLY {ovr_hard_pass}/{ovr_hard_total}")
         print(f"  Regressions:       {regressions}")
         print(f"  Overrides fired:   {overrides_fired}")
 
