@@ -13,10 +13,15 @@ PhysicsOverrideLayer for high-band night closure.
 ## Install
 
 ```
-pip install ionis-validate
+uv tool install ionis-validate
 ```
 
-Requires Python 3.10+ and PyTorch 2.0+. Works on Windows, macOS, and Linux.
+This puts `ionis-validate` on your PATH in its own isolated environment, with PyTorch and the
+model weights. Requires Python 3.10+ (uv fetches one if you don't have it). Works on Windows,
+macOS, and Linux. No uv yet? See [installing uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+To try it once without installing anything: `uvx ionis-validate info`.
+To remove it: `uv tool uninstall ionis-validate`.
 
 ## Quick Start
 
@@ -43,9 +48,11 @@ ionis-validate predict \
 A point-and-click dashboard wrapping every command.
 
 ```
-pip install "ionis-validate[ui]"
+uv tool install "ionis-validate[ui]"
 ionis-validate ui
 ```
+
+If `ionis-validate` is already installed, the same command adds the dashboard to it.
 
 Opens a browser tab at `http://localhost:8765` with tabs for Predict,
 Custom, Report, and Info.
