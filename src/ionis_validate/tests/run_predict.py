@@ -19,7 +19,7 @@ import torch
 
 from ionis_validate.model import (
     get_device, load_model,
-    grid4_to_latlon, build_features, haversine_km,
+    grid4_to_latlon, build_features, haversine_km, is_grid,
     solar_elevation_deg, BAND_FREQ_HZ,
 )
 from ionis_validate.physics_override import apply_override_to_prediction
@@ -77,6 +77,11 @@ examples:
     args = parser.parse_args()
 
     # Validate inputs
+    for name, grid in (("TX", args.tx_grid), ("RX", args.rx_grid)):
+        if not is_grid(grid):
+            print(f"  ERROR: {name} grid must be a Maidenhead square like DN13 or FN31pr, got {grid!r}",
+                  file=sys.stderr)
+            return 1
     if not (65 <= args.sfi <= 350):
         print(f"  WARNING: SFI {args.sfi} outside typical range (65-300)", file=sys.stderr)
     if not (0 <= args.kp <= 9):

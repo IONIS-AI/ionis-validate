@@ -42,14 +42,25 @@ def get_device():
 
 # ── Grid Utilities ───────────────────────────────────────────────────────────
 
-GRID_RE = re.compile(r'[A-Ra-r]{2}[0-9]{2}')
+# A whole Maidenhead locator of 4, 6 or 8 characters (ADIF GridSquare). Only the first four are used.
+GRID_RE = re.compile(r'[A-R]{2}[0-9]{2}(?:[A-X]{2}(?:[0-9]{2})?)?')
+
+
+def is_grid(g):
+    """True if g is a 4, 6 or 8-character Maidenhead locator (case-insensitive)."""
+    return GRID_RE.fullmatch(str(g).strip().rstrip('\x00').upper()) is not None
 
 
 def grid4_to_latlon(g):
-    """Convert a single 4-char Maidenhead grid to (lat, lon) centroid."""
+    """Convert a Maidenhead grid to the (lat, lon) centroid of its 4-char square.
+
+    Raises ValueError for anything that is not a 4, 6 or 8-character locator. This used to fall
+    back to JJ00 silently, so a typo produced a confident prediction for the Gulf of Guinea.
+    """
     s = str(g).strip().rstrip('\x00').upper()
-    m = GRID_RE.search(s)
-    g4 = m.group(0) if m else 'JJ00'
+    if GRID_RE.fullmatch(s) is None:
+        raise ValueError(f"not a Maidenhead grid square: {str(g).strip()!r} (expected e.g. DN13 or FN31pr)")
+    g4 = s[:4]
     lon = (ord(g4[0]) - ord('A')) * 20.0 - 180.0 + int(g4[2]) * 2.0 + 1.0
     lat = (ord(g4[1]) - ord('A')) * 10.0 - 90.0 + int(g4[3]) * 1.0 + 0.5
     return lat, lon

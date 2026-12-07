@@ -24,7 +24,7 @@ Requires Python 3.10+ and PyTorch 2.0+. Works on Windows, macOS, and Linux.
 # Show model and system info
 ionis-validate info
 
-# Run the full 29-test validation suite
+# Run the validation suite: 28 graded tests (17 KI7MT + 11 TST-900)
 ionis-validate test
 
 # Predict SNR for a single path
