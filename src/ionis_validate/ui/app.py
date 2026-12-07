@@ -23,7 +23,7 @@ def main():
         print()
         print("  The browser UI requires optional dependencies. Install with:")
         print()
-        print('    pip install "ionis-validate[ui]"')
+        print('    uv tool install "ionis-validate[ui]"')
         print()
         return 1
 
