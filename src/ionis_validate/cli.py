@@ -32,7 +32,7 @@ Usage:
   ionis-validate <command> [options]
 
 Commands:
-  test       Run the full 29-test validation suite (KI7MT + TST-900)
+  test       Run the validation suite: 28 graded tests (17 KI7MT + 11 TST-900)
   predict    Predict SNR for a single HF path (with PhysicsOverrideLayer)
   custom     Run batch predictions from a JSON file (--example for demo)
   report     Generate a beta test report for GitHub Issues

@@ -41,7 +41,7 @@ import torch
 
 from ionis_validate.model import (
     get_device, load_model,
-    grid4_to_latlon, build_features, haversine_km,
+    grid4_to_latlon, build_features, haversine_km, is_grid,
     solar_elevation_deg, BAND_FREQ_HZ,
 )
 from ionis_validate.physics_override import apply_override_to_prediction
@@ -170,7 +170,7 @@ def main():
             print(f"  SKIP: Unknown mode '{test_mode}' for path #{i+1}")
             continue
 
-        if band not in BAND_FREQ_HZ:
+        if band not in BAND_FREQ_HZ or not (is_grid(tx_grid) and is_grid(rx_grid)):
             print(ROW_FMT.format(
                 n=str(i + 1), path=path_str, band=band,
                 db="—", km="—",

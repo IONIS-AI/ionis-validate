@@ -15,7 +15,7 @@ import torch
 from nicegui import ui
 
 from ionis_validate.model import (
-    IonisGate, build_features, grid4_to_latlon, haversine_km,
+    IonisGate, build_features, grid4_to_latlon, haversine_km, is_grid,
     solar_elevation_deg, BAND_FREQ_HZ,
 )
 from ionis_validate.physics_override import apply_override_to_prediction, PhysicsOverrideLayer
@@ -40,10 +40,10 @@ def build_predict_tab(model, config, metadata, device):
 
         with ui.row().classes("w-full gap-4"):
             tx_grid = ui.input("TX Grid", value="DN46", validation={
-                "4-char grid required": lambda v: len(v.strip()) >= 4
+                "Maidenhead grid required (e.g. DN13)": is_grid
             }).classes("w-40")
             rx_grid = ui.input("RX Grid", value="IO91", validation={
-                "4-char grid required": lambda v: len(v.strip()) >= 4
+                "Maidenhead grid required (e.g. IO91)": is_grid
             }).classes("w-40")
 
         with ui.row().classes("w-full gap-4"):
@@ -246,7 +246,7 @@ def build_custom_tab(model, config, metadata, device):
                 expect_open = p.get("expect_open", None)
                 test_mode = p.get("mode", "WSPR").upper()
 
-                if b not in BAND_FREQ_HZ:
+                if b not in BAND_FREQ_HZ or not (is_grid(tx_g) and is_grid(rx_g)):
                     rows.append({
                         "n": str(i + 1), "path": f"{tx_g}>{rx_g}", "band": b,
                         "db": "--", "km": "--", "sfi": str(int(path_sfi)),
@@ -429,7 +429,7 @@ def build_report_tab(model, config, metadata, device):
         ui.label("Beta Test Report").classes("text-h6 q-mb-md")
         ui.label(
             "Generate a structured report you can paste into a GitHub Issue. "
-            "Collects system info and optionally runs the 29-test suite."
+            "Collects system info and optionally runs the validation suite (28 graded tests)."
         ).classes("text-body2 text-grey q-mb-sm")
 
         run_tests_toggle = ui.switch("Include test suite results", value=True)
@@ -455,7 +455,7 @@ def build_report_tab(model, config, metadata, device):
             if run_tests_toggle.value:
                 result_area.clear()
                 with result_area:
-                    ui.label("Running 29-test suite... this may take a moment.").classes(
+                    ui.label("Running the validation suite (28 graded tests)... this may take a moment.").classes(
                         "text-body2"
                     )
                 test_passed, test_output = run_test_suite()
