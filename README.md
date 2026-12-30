@@ -7,8 +7,14 @@ all from the command line or a browser UI, on any platform.
 
 IONIS (Ionospheric Neural Inference System) predicts HF radio signal
 strength from WSPR, RBN, and contest data. The V22-gamma model was trained on
-38.7 million propagation observations spanning 2008-2026, with a deterministic
+38.7 million signature rows drawn from observations spanning 2008-2026, with a deterministic
 PhysicsOverrideLayer for high-band night closure.
+
+> **What passing these tests means.** They check that the model obeys known physics and operator experience. They
+> don't show that it predicts well. V22-gamma does not generalise to independent data: on 8,366,893 PSK Reporter paths it was never trained
+> on, its correlation with the observed SNR is +0.021 (+0.459 on a split of its own training sources). Treat its predictions as
+> experimental. The next model, V28-Spectre, has not been trained yet. Details:
+> [ionis-training](https://github.com/IONIS-AI/ionis-training).
 
 ## Install
 
